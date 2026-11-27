@@ -11,7 +11,7 @@ import jwt from 'jsonwebtoken'
 // nada (README del portal): el control tiene que estar aca.
 
 export const AUTH_COOKIE = 'rivara_he'
-export const APP_ID = process.env.APP_ID || 'movimiento-granos'
+export const APP_ID = process.env.APP_ID || 'movimiento-de-granos'
 const JWT_SECRET = process.env.JWT_SECRET
 const PORTAL_URL = (process.env.PORTAL_URL || 'http://host.docker.internal:1003').replace(/\/$/, '')
 const CACHE_MS = 60 * 1000

@@ -7,9 +7,24 @@ import { CAPACIDADES_INICIALES } from './calc.js'
 // En el servidor la base vive en /storage/movimiento-granos, montado como
 // /data (contrato §7). Se monta el DIRECTORIO: SQLite crea -wal y -shm al lado.
 export const DB_PATH = process.env.DB_PATH || path.resolve('data/movimiento-granos.db')
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
+function abrirBase() {
+  try {
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
+    return new Database(DB_PATH)
+  } catch (e) {
+    // El caso tipico: el contenedor corre como uid 1000 y el directorio del
+    // host lo creo root (deploy-app.sh hace mkdir como root).
+    const uid = typeof process.getuid === 'function' ? process.getuid() : '?'
+    console.error(
+      `\nNo se puede abrir la base en ${DB_PATH} (${e.code ?? e.message}).\n` +
+      `El proceso corre con uid ${uid} y necesita escribir en ${path.dirname(DB_PATH)}.\n` +
+      'En el host:  sudo chown -R 1000:1000 /storage/movimiento-granos  y volvé a levantar el contenedor.\n'
+    )
+    process.exit(1)
+  }
+}
 
-export const db = new Database(DB_PATH)
+export const db = abrirBase()
 
 // Antes de la primera consulta (contrato §7).
 db.pragma('journal_mode = WAL')

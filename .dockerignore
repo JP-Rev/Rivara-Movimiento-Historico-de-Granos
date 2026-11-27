@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+.git
+.env
+*.db
+*.db-*
+*.xlsx
+*.zip
+test

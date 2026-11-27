@@ -1,0 +1,36 @@
+services:
+  movimiento-granos:
+    build: .
+    image: rivara-movimiento-granos:local
+    container_name: movimiento-granos
+    ports:
+      - "1012:80"
+    volumes:
+      # El DIRECTORIO, no el archivo .db: SQLite crea -wal y -shm al lado (contrato §7).
+      - /storage/movimiento-granos:/data
+    environment:
+      DB_PATH: /data/movimiento-granos.db
+      PORT: 80
+      # El mismo valor que en el .env del portal: es lo que valida la cookie rivara_he.
+      JWT_SECRET: ${JWT_SECRET:?definir JWT_SECRET en .env (el mismo del portal)}
+      # Donde preguntarle al portal si el usuario tiene esta app habilitada.
+      # host.docker.internal es el host, donde el portal publica el 1003.
+      PORTAL_URL: ${PORTAL_URL:-http://host.docker.internal:1003}
+      # Puerto del portal para el enlace «Volver al portal» (el host lo pone el navegador).
+      PORTAL_PUERTO: ${PORTAL_PUERTO:-1003}
+      # Id de la app en el portal: el que el portal deriva del nombre «Movimiento de granos».
+      APP_ID: ${APP_ID:-movimiento-de-granos}
+      # Mails que pueden cargar planillas además de los administradores del portal.
+      EDITORES: ${EDITORES:-}
+    extra_hosts:
+      # Sin esto, host.docker.internal no resuelve en Linux.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      # Debian slim no trae wget ni curl; Node 22 tiene fetch. 127.0.0.1 y no
+      # localhost: con localhost puede intentar ::1 primero (contrato §3.3).
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:80/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
