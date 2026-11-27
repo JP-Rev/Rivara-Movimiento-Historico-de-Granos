@@ -17,7 +17,7 @@ Puerto **1012** · molde B en un contenedor (Express + SQLite) · sesión del po
 | Por productor | `TD INGRESOS` | Productor × grano con filtros por ejercicio, cosecha, año, planta, grano y condición. |
 | Cargar planillas | (copiar y pegar a `BBDD INGRESOS`) | Sube las planillas de planta, muestra qué cambia y recién al confirmar lo guarda. |
 | Nombres de productores | — | Une nombres de un mismo productor escritos distinto. |
-| Datos cargados | — | Qué planillas hay, capacidades de las plantas e historial. |
+| Datos cargados | — | Qué planillas hay (con opción de eliminar una), capacidades de las plantas e historial. |
 
 **Exportá a Excel** baja la base completa (como `BBDD INGRESOS`, con ejercicio y
 año calculados), el consolidado de los tres cortes y la evolución.
@@ -41,6 +41,10 @@ año calculados), el consolidado de los tres cortes y la evolución.
   corregirlas en la planilla.
 - **Cada planilla reemplaza su lote** (planta + grano + cosecha). Subir dos
   veces la misma planilla no duplica nada.
+- **Eliminar una planilla** (en *Datos cargados*) borra su lote con todos sus
+  camiones y queda en el historial. Se deshace volviendo a subirla. Cuando se
+  lean las planillas desde SharePoint, una planilla eliminada en la app vuelve
+  en la próxima lectura si sigue en SharePoint.
 
 ### Diferencias con el Excel (a propósito)
 

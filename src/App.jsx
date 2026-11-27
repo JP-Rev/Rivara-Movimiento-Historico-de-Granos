@@ -120,7 +120,7 @@ export default function App() {
       productor: <PorProductor key={k} opciones={op} />,
       cargar: <Cargar key="cargar" onCargado={alCargar} />,
       nombres: <Productores key={`nombres-${version}`} puedeEditar={usuario.puedeCargar} onCambio={alCargar} />,
-      datos: <Datos key={`datos-${version}`} puedeEditar={usuario.puedeCargar} />,
+      datos: <Datos key="datos" puedeEditar={usuario.puedeCargar} onCambio={alCargar} />,
     }[actual.id]
   }
 

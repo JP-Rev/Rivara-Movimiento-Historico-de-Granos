@@ -101,6 +101,21 @@ export function reemplazarLotes(lotesNuevos, usuario) {
   invalidar()
 }
 
+// Borra una planilla cargada con todos sus camiones (ON DELETE CASCADE). Se
+// deshace volviendo a subir la planilla.
+export function eliminarLote(id, usuario) {
+  const lote = db.prepare('SELECT id, acopio, grano, cosecha, archivo, filas FROM lotes WHERE id = ?').get(id)
+  if (!lote) return null
+  db.transaction(() => {
+    db.prepare('DELETE FROM lotes WHERE id = ?').run(id)
+    registrar(usuario?.email ?? usuario?.nombre, 'borrado', {
+      acopio: lote.acopio, grano: lote.grano, cosecha: lote.cosecha, archivo: lote.archivo, filas: lote.filas,
+    })
+  })()
+  invalidar()
+  return lote
+}
+
 // Nombres tal como quedan despues de normalizar, con cuanto entregaron, para
 // la pantalla de alias. El alias se aplica sobre el nombre normalizado.
 export function nombresProductores() {

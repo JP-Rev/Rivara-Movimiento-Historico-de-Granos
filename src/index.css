@@ -430,6 +430,13 @@
 .revisar li { display: flex; gap: 6px; align-items: flex-start; background: var(--alerta-fondo); color: #5c3a06; padding: 6px 10px; border-radius: 6px; font-size: 0.92rem; }
 .revisar svg { flex: none; margin-top: 3px; }
 
+/* Eliminar planilla */
+.acciones-fila { white-space: nowrap; text-align: right; }
+.confirmar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.boton.peligro { background: var(--error); border-color: var(--error); }
+.boton.peligro:hover { background: #5f1f1b; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* Nombres y alias */
 .form-alias { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .form-alias .flecha { color: var(--text-apagado); }

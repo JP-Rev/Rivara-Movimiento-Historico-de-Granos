@@ -42,6 +42,7 @@ export const api = {
   evolucion: () => pedir('/evolucion'),
   porProductor: (filtros) => pedir(`/por-productor${qs(filtros)}`),
   lotes: () => pedir('/lotes'),
+  eliminarLote: (id) => pedir(`/lotes/${id}`, { method: 'DELETE' }),
   historial: () => pedir('/historial'),
   capacidades: () => pedir('/capacidades'),
   guardarCapacidades: (c) => pedir('/capacidades', json('PUT', c)),

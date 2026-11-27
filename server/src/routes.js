@@ -4,7 +4,7 @@ import multer from 'multer'
 import { db } from './db.js'
 import { requireAuth, requireEditor } from './auth.js'
 import {
-  filas, lotes, lotePor, reemplazarLotes, nombresProductores, guardarAlias, borrarAlias,
+  filas, lotes, lotePor, reemplazarLotes, eliminarLote, nombresProductores, guardarAlias, borrarAlias,
   capacidades, guardarCapacidades, historial, aliasActuales,
 } from './datos.js'
 import { consolidado, evolucion, porProductor, opciones, resumen, CORTES } from './calc.js'
@@ -62,6 +62,14 @@ api.get('/por-productor', (req, res) => {
 })
 
 api.get('/lotes', (_req, res) => res.json({ lotes: lotes() }))
+
+api.delete('/lotes/:id', requireEditor, (req, res) => {
+  const id = Number(req.params.id)
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Id inválido' })
+  const borrado = eliminarLote(id, req.usuario)
+  if (!borrado) return res.status(404).json({ error: 'Esa planilla ya no está cargada' })
+  res.json({ ok: true, borrado })
+})
 
 api.get('/capacidades', (_req, res) => res.json({ capacidades: capacidades() }))
 
