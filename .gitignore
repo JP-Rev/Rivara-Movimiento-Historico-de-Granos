@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+*.log
+
+# Datos: la base y las planillas tienen datos de productores. Nunca al repo.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.xlsx
+*.xls
+*.zip
