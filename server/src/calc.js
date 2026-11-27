@@ -57,6 +57,7 @@ export function opciones(filas) {
     cosecha: set((f) => f.cosecha).sort(),
     anio: set((f) => String(f.anio)).sort(),
     acopio: ACOPIOS.filter((a) => filas.some((f) => f.acopio === a)),
+    grano: [...GRANOS_CONVENCIONALES, ...GRANOS_NOP].filter((g) => filas.some((f) => f.grano === g)),
     condicion: set((f) => f.condicion).filter((c) => c !== null && c !== undefined).sort(),
   }
 }
@@ -148,15 +149,37 @@ export function evolucion(filas, granos = GRANOS_CONVENCIONALES) {
 
 // Hoja TD INGRESOS: productor x grano, con filtros. Cada filtro es una lista
 // de valores admitidos; vacio o ausente = todos.
-export function porProductor(filas, filtros = {}) {
-  const pasa = (campo, valor) => {
+export const CAMPOS_FILTRO = ['ejercicio', 'cosecha', 'anio', 'acopio', 'grano', 'condicion']
+
+function pasaFiltros(f, filtros, salvo) {
+  for (const campo of CAMPOS_FILTRO) {
+    if (campo === salvo) continue
     const admitidos = filtros[campo]
-    return !admitidos || admitidos.length === 0 || admitidos.map(String).includes(String(valor))
+    if (admitidos && admitidos.length > 0 && !admitidos.map(String).includes(String(f[campo]))) return false
   }
-  const sel = filas.filter((f) =>
-    pasa('ejercicio', f.ejercicio) && pasa('cosecha', f.cosecha) && pasa('anio', f.anio) &&
-    pasa('acopio', f.acopio) && pasa('condicion', f.condicion) && pasa('grano', f.grano)
-  )
+  return true
+}
+
+// Para cada filtro, cuantos camiones quedarian con cada opcion contando todo
+// lo demas que ya filtra (guia de apps: las opciones que dejarian la lista
+// vacia se muestran deshabilitadas).
+export function conteosFiltros(filas, filtros = {}) {
+  const out = {}
+  for (const campo of CAMPOS_FILTRO) {
+    const c = {}
+    for (const f of filas) {
+      if (f[campo] === null || f[campo] === undefined) continue
+      if (!pasaFiltros(f, filtros, campo)) continue
+      const k = String(f[campo])
+      c[k] = (c[k] ?? 0) + 1
+    }
+    out[campo] = c
+  }
+  return out
+}
+
+export function porProductor(filas, filtros = {}) {
+  const sel = filas.filter((f) => pasaFiltros(f, filtros))
   const granos = [...GRANOS_CONVENCIONALES, ...GRANOS_NOP].filter((g) => sel.some((f) => f.grano === g))
   const porProd = new Map()
   for (const f of sel) {
@@ -176,6 +199,7 @@ export function porProductor(filas, filtros = {}) {
     totales,
     total: sumar(totales),
     camiones: sel.length,
+    conteos: conteosFiltros(filas, filtros),
   }
 }
 
