@@ -15,7 +15,8 @@ Puerto **1012** · molde B en un contenedor (Express + SQLite) · sesión del po
 | Evolución | `EVOLUCION` | Maíz, soja y trigo por ejercicio. |
 | Gráficos | `GRAFICOS` | Por planta y por quién entrega, en los tres cortes. |
 | Por productor | `TD INGRESOS` | Productor × grano con filtros por ejercicio, cosecha, año, planta, grano y condición. |
-| Cargar planillas | (copiar y pegar a `BBDD INGRESOS`) | Sube las planillas de planta, muestra qué cambia y recién al confirmar lo guarda. |
+| SharePoint | (copiar y pegar a `BBDD INGRESOS`) | Explora las carpetas del sitio de Planta Alberti, vincula o quita planillas y las relee con «Actualizá». |
+| Cargar planillas | (alternativa manual) | Sube las planillas de planta, muestra qué cambia y recién al confirmar lo guarda. |
 | Nombres de productores | — | Une nombres de un mismo productor escritos distinto. |
 | Datos cargados | — | Qué planillas hay (con opción de eliminar una), capacidades de las plantas e historial. |
 
@@ -24,12 +25,15 @@ año calculados), el consolidado de los tres cortes y la evolución.
 
 ## Reglas de negocio
 
-- **Una fila por camión**, de la hoja `Ingresos` de cada planilla de planta.
+- **Una fila por camión**, de la hoja `Ingresos` de cada planilla de planta
+  (en las planillas viejas, que no la tienen, la hoja con FECHA, PRODUCTOR y
+  KG NETO).
   Las columnas se buscan **por nombre** en la fila de encabezados (las de trigo
   y colza tienen KG NETO en otra columna que las de maíz y soja). Se toma el
   valor que Excel dejó calculado en KG NETO.
-- **Planta, grano y cosecha salen del nombre del archivo**:
-  `PSA - MAIZ 25-26.xlsx` → PSA, MAIZ, 2526. En PACCESO, maíz y soja son
+- **Planta, grano y cosecha salen del nombre del archivo**, en cualquiera de
+  los dos formatos que hay en SharePoint: `PSA - MAIZ 25-26.xlsx` (desde
+  24-25) o `MAIZ 23-24 - PSP.xlsx` (las viejas). En PACCESO, maíz y soja son
   **NOP** aunque el archivo diga solo «MAIZ» o «SOJA».
 - **Ejercicio**: del 1 de agosto al 31 de julio. `EJ = año − 1981`, más uno
   desde agosto (01/08/2026 → EJ46). El Excel lo resolvía con `IF` y fechas
@@ -79,6 +83,119 @@ No tiene usuarios propios: usa la sesión del portal (`Rivara-Intranet`).
 **Quién carga:** ver es para todos los que tienen la app asignada. Cargar
 planillas, unir nombres y cambiar capacidades es para los **administradores del
 portal** y los mails de `EDITORES` en el `.env`.
+
+## SharePoint
+
+Las planillas viven en el sitio de Planta Alberti, en
+`Documentos compartidos/Acopios/Planillas Movimiento de granos/{PSA,PSP,PACCESO}/Cosecha XX-YY/`.
+La pantalla **SharePoint** muestra esas carpetas: se marcan los archivos que
+forman el consolidado y se tocan **Agregá**. Después, cuando alguien cambia una
+planilla, **Actualizá** relee solo las que cambiaron (por el `cTag` de
+SharePoint). No hay sincronización automática: se actualiza con el botón.
+
+- **Quitar** un archivo lo saca del consolidado. En SharePoint no se toca nada:
+  la app solo lee.
+- Si un archivo vinculado se **borra o se mueve** a otro sitio, «Actualizá» lo
+  marca con error y **los datos que había quedan cargados** hasta que alguien
+  lo quite.
+- Si lo **renombran** y el nombre deja de corresponder a esa planta, grano y
+  cosecha, también queda con error: hay que quitarlo y vincular el nuevo.
+- La **carga manual** sigue disponible. Si se sube a mano una planilla de un
+  lote vinculado, la vista previa avisa, y el próximo «Actualizá» lo vuelve a
+  leer de SharePoint, que es la fuente.
+
+### Cómo accede la app
+
+Con su propia identidad en Entra ID (*client credentials*), no con la cuenta
+de una persona: no depende de que alguien tenga sesión iniciada ni de su
+contraseña. El permiso es **`Sites.Selected`**: la app solo puede leer los
+sitios que un administrador le habilita explícitamente, en este caso solo
+`plantaalberti`. (La alternativa, `Sites.Read.All`, daría lectura sobre todo
+el SharePoint de Rivara.)
+
+### Alta en Entra ID (una vez, la hace un administrador)
+
+**1. Registrar la app.** entra.microsoft.com → *Identidad* → *Aplicaciones* →
+*Registros de aplicaciones* → **Nuevo registro**:
+- Nombre: `movimiento-granos`
+- Tipos de cuenta: **solo este directorio** (un inquilino)
+- URI de redirección: ninguna
+
+En *Información general* quedan dos datos (no son secretos):
+**Id. de aplicación (cliente)** → `MS_CLIENT_ID` e **Id. de directorio
+(inquilino)** → `MS_TENANT_ID`.
+
+**2. Permiso.** *Permisos de API* → *Agregar un permiso* → Microsoft Graph →
+**Permisos de aplicación** (no delegados) → `Sites.Selected` → *Agregar* →
+**Conceder consentimiento de administrador para Rivara**. Tiene que quedar con
+el tilde verde de «Concedido».
+
+**3. Secreto.** *Certificados y secretos* → **Nuevo secreto de cliente**, 24
+meses. Copiar el **Valor** (se ve una sola vez; el «Id. de secreto» no sirve)
+→ `MS_CLIENT_SECRET`. Anotar la fecha de vencimiento → `MS_SECRET_VENCE`
+(`AAAA-MM-DD`): la app avisa en pantalla 30 días antes.
+
+**4. Habilitar el sitio.** `Sites.Selected` arranca sin acceso a ningún sitio.
+Se le da lectura sobre `plantaalberti` desde **Graph Explorer**
+(developer.microsoft.com/graph/graph-explorer), iniciando sesión con un
+**administrador global o de SharePoint**:
+
+a) En *Modificar permisos*, consentir `Sites.FullControl.All` (es para quien
+   hace este paso, no para la app).
+
+b) Obtener el id del sitio — GET:
+```
+https://graph.microsoft.com/v1.0/sites/rivara.sharepoint.com:/sites/plantaalberti?$select=id,displayName
+```
+El `id` es algo como `rivara.sharepoint.com,xxxxxxxx-...,yyyyyyyy-...`.
+
+c) Dar lectura a la app — POST a
+`https://graph.microsoft.com/v1.0/sites/{id del paso b}/permissions` con este
+cuerpo (reemplazar `MS_CLIENT_ID`):
+```json
+{
+  "roles": ["read"],
+  "grantedToIdentities": [
+    { "application": { "id": "MS_CLIENT_ID", "displayName": "movimiento-granos" } }
+  ]
+}
+```
+Tiene que responder `201 Created`.
+
+d) Verificar — GET a la misma URL: tiene que aparecer `movimiento-granos` con
+rol `read`.
+
+**5. Cargar los datos en el servidor** y recrear el contenedor:
+
+```bash
+nano /srv/movimiento-granos/.env
+```
+
+```bash
+cd /srv/movimiento-granos && docker compose up -d --force-recreate
+```
+
+**6. Probar la conexión**, de a un paso. No escribe nada:
+
+```bash
+docker exec movimiento-granos node server/src/cli-sharepoint.js
+```
+
+Tiene que terminar en «La conexión funciona» y listar `PACCESO`, `PSA` y
+`PSP`. Si falla, el mensaje dice qué revisar (secreto mal copiado, permiso sin
+consentimiento, sitio sin habilitar, sin salida a internet). Para mirar
+adentro de una carpeta:
+
+```bash
+docker exec movimiento-granos node server/src/cli-sharepoint.js "PSP/Cosecha 25-26"
+```
+
+El servidor necesita salida HTTPS a `login.microsoftonline.com` y
+`graph.microsoft.com`.
+
+**Cuando venza el secreto:** generar uno nuevo (paso 3), actualizar
+`MS_CLIENT_SECRET` y `MS_SECRET_VENCE`, y recrear el contenedor. Los permisos
+y el sitio habilitado no cambian.
 
 ## Despliegue
 
@@ -157,9 +274,11 @@ nuevo:
 
 Después asignársela a los usuarios que la tienen que ver.
 
-**8. Carga inicial.** Entrar con un administrador, ir a *Cargar planillas* y
-subir el `Consolidado Historico de movimiento de granos.xlsx`: trae las
-cosechas 24-25 y 25-26. De ahí en más se suben las planillas de cada planta.
+**8. Carga inicial.** Con SharePoint configurado (sección anterior): en la
+pantalla *SharePoint*, entrar a cada planta y cosecha y vincular sus
+planillas. Sin SharePoint: en *Cargar planillas*, subir el `Consolidado
+Historico de movimiento de granos.xlsx` y después las planillas de cada
+planta.
 
 Para actualizar después: `/srv/deploy-app.sh movimiento-granos`.
 
@@ -223,6 +342,9 @@ server/src/
   db.js          SQLite (WAL) y esquema
   datos.js       lotes, alias, capacidades, historial
   auth.js        sesión del portal y permiso por app
+  sharepoint.js  cliente de Microsoft Graph (token, sitio, listar, descargar)
+  vinculos.js    archivos vinculados: explorar, agregar, quitar, actualizar
+  cli-sharepoint.js  diagnóstico de la conexión
   routes.js      API
   exportar.js    Excel de salida
 src/             React + Vite, con rivara-ui.css (copia sin editar)
@@ -239,11 +361,16 @@ test/            tests de reglas y de cálculos contra el Excel
 | `PORTAL_URL` | no | Cómo llega el contenedor al portal. Default `http://host.docker.internal:1003` |
 | `PORTAL_PUERTO` | no | Puerto del portal para «Volver al portal». Default `1003` |
 | `DB_PATH` | no | Default `/data/movimiento-granos.db` (fijado en el compose) |
+| `MS_TENANT_ID` | para SharePoint | Id. de directorio (inquilino) |
+| `MS_CLIENT_ID` | para SharePoint | Id. de aplicación del registro en Entra ID |
+| `MS_CLIENT_SECRET` | para SharePoint | **Valor** del secreto de cliente |
+| `MS_SECRET_VENCE` | no | `AAAA-MM-DD`; la app avisa 30 días antes |
+| `SP_SITIO` | no | Default `rivara.sharepoint.com:/sites/plantaalberti` |
+| `SP_RAIZ` | no | Carpeta desde la que se explora. Default `Acopios/Planillas Movimiento de granos` |
+| `SP_BIBLIOTECA` | no | Biblioteca del sitio; vacío = la de por defecto |
 
 ### Notas
 
 - `npm audit` marca avisos de `vite` y `esbuild`: son del **servidor de
   desarrollo**, que no va en la imagen (producción sirve el build estático).
   El de `uuid` viene por `exceljs` y es de una función que no se usa.
-- Más adelante, la carga manual se puede reemplazar por una lectura automática
-  de las planillas desde SharePoint con Microsoft Graph.

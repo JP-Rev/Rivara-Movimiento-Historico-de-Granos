@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  LayoutGrid, LineChart, BarChart3, Users, Upload, Database, Tags, Menu, X, ArrowLeft, Download, LogIn, Lock, Unplug,
+  LayoutGrid, LineChart, BarChart3, Users, Upload, Cloud, Database, Tags, Menu, X, ArrowLeft, Download, LogIn, Lock, Unplug,
 } from 'lucide-react'
 import logo from './assets/logo-rivara.png'
 import { api } from './api.js'
@@ -12,6 +12,7 @@ import PorProductor from './views/PorProductor.jsx'
 import Cargar from './views/Cargar.jsx'
 import Productores from './views/Productores.jsx'
 import Datos from './views/Datos.jsx'
+import SharePoint from './views/SharePoint.jsx'
 
 // Ruteo por estado (guia de apps §1): son siete pantallas, sin router.
 const PANTALLAS = [
@@ -19,6 +20,7 @@ const PANTALLAS = [
   { id: 'evolucion', titulo: 'Evolución', icono: LineChart, desc: 'Cada grano por ejercicio: productores contra La Tranquera Verde.' },
   { id: 'graficos', titulo: 'Gráficos', icono: BarChart3, desc: 'Por planta y por quién entrega, en los tres cortes.' },
   { id: 'productor', titulo: 'Por productor', icono: Users, desc: 'Lo entregado por cada productor, con filtros.' },
+  { id: 'sharepoint', titulo: 'SharePoint', icono: Cloud, desc: 'Elegí qué planillas de SharePoint forman el consolidado y actualizalas.', soloEditores: true },
   { id: 'cargar', titulo: 'Cargar planillas', icono: Upload, desc: 'Subí las planillas de planta para actualizar el consolidado.', soloEditores: true },
   { id: 'nombres', titulo: 'Nombres de productores', icono: Tags, desc: 'Uní los nombres de un mismo productor escritos distinto.' },
   { id: 'datos', titulo: 'Datos cargados', icono: Database, desc: 'Qué planillas hay, capacidades e historial.' },
@@ -90,7 +92,7 @@ export default function App() {
   const actual = visibles.find((p) => p.id === pantalla) ?? visibles[0]
   const hayDatos = datos?.hayDatos
   const r = datos?.resumen
-  const necesitaDatos = !['cargar', 'datos', 'nombres'].includes(actual.id)
+  const necesitaDatos = !['cargar', 'datos', 'nombres', 'sharepoint'].includes(actual.id)
   const alCargar = () => setVersion((v) => v + 1)
 
   let contenido
@@ -102,8 +104,11 @@ export default function App() {
         <p className="vacio-titulo">Todavía no hay camiones cargados</p>
         {usuario.puedeCargar ? (
           <>
-            <p>Empezá subiendo el «Consolidado Historico de movimiento de granos.xlsx» (trae las cosechas anteriores) y después las planillas de cada planta.</p>
-            <button type="button" className="boton" onClick={() => ir('cargar')}><Upload size={16} aria-hidden="true" /> Cargá planillas</button>
+            <p>Vinculá las planillas de cada planta desde SharePoint, o subilas a mano desde Cargar planillas.</p>
+            <div className="acciones">
+              <button type="button" className="boton" onClick={() => ir('sharepoint')}><Cloud size={16} aria-hidden="true" /> Elegí en SharePoint</button>
+              <button type="button" className="boton secundario" onClick={() => ir('cargar')}><Upload size={16} aria-hidden="true" /> Cargá planillas</button>
+            </div>
           </>
         ) : (
           <p>Pedile a alguien de Acopio o a un administrador del portal que suba las planillas de las plantas.</p>
@@ -119,6 +124,7 @@ export default function App() {
       graficos: <Graficos key={k} opciones={op} />,
       productor: <PorProductor key={k} opciones={op} />,
       cargar: <Cargar key="cargar" onCargado={alCargar} />,
+      sharepoint: <SharePoint key="sharepoint" onCambio={alCargar} />,
       nombres: <Productores key={`nombres-${version}`} puedeEditar={usuario.puedeCargar} onCambio={alCargar} />,
       datos: <Datos key="datos" puedeEditar={usuario.puedeCargar} onCambio={alCargar} />,
     }[actual.id]

@@ -29,6 +29,10 @@ test('planta, grano y cosecha salen del nombre del archivo', () => {
   assert.deepEqual(datosDeArchivo('PACCESO - TRIGO 24-25.xlsx'), { acopio: 'PACCESO', grano: 'TRIGO', cosecha: '2425' })
   // Copias descargadas, tildes, minusculas
   assert.deepEqual(datosDeArchivo('psa - maíz 25-26 (1).xlsx'), { acopio: 'PSA', grano: 'MAIZ', cosecha: '2526' })
+  // Formato viejo: grano, cosecha y planta al final
+  assert.deepEqual(datosDeArchivo('MAIZ 23-24 - PSP.xlsx'), { acopio: 'PSP', grano: 'MAIZ', cosecha: '2324' })
+  assert.deepEqual(datosDeArchivo('TRIGO 22-23 - PSA.xlsx'), { acopio: 'PSA', grano: 'TRIGO', cosecha: '2223' })
+  assert.deepEqual(datosDeArchivo('SOJA 23-24 - PACCESO.xlsx'), { acopio: 'PACCESO', grano: 'SOJA NOP', cosecha: '2324' })
   assert.equal(datosDeArchivo('Consolidado Historico.xlsx'), null)
   assert.equal(datosDeArchivo('PSA - MAIZ 25-27.xlsx'), null)
 })

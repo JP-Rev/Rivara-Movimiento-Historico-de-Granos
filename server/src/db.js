@@ -85,6 +85,28 @@ db.exec(`
     toneladas REAL NOT NULL
   );
 
+  -- Archivos de SharePoint que forman parte del consolidado. Cada uno es la
+  -- fuente de un lote (acopio, grano, cosecha); "Actualizar" relee los que
+  -- cambiaron (ctag distinto). Quitar un vinculo borra su lote.
+  CREATE TABLE IF NOT EXISTS vinculos (
+    id            INTEGER PRIMARY KEY,
+    item_id       TEXT NOT NULL UNIQUE,
+    ruta          TEXT NOT NULL,
+    nombre        TEXT NOT NULL,
+    web_url       TEXT,
+    acopio        TEXT NOT NULL,
+    grano         TEXT NOT NULL,
+    cosecha       TEXT NOT NULL,
+    ctag          TEXT,                 -- NULL = hay que leerlo
+    modificado    TEXT,                 -- lastModifiedDateTime en SharePoint
+    leido_en      TEXT,
+    error         TEXT,
+    resumen       TEXT,                 -- JSON: filas, descartes
+    vinculado_por TEXT,
+    vinculado_en  TEXT NOT NULL,
+    UNIQUE (acopio, grano, cosecha)
+  );
+
   -- Quien cargo que y cuando.
   CREATE TABLE IF NOT EXISTS historial (
     id      INTEGER PRIMARY KEY,

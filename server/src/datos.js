@@ -39,6 +39,7 @@ export function filas() {
 export function lotes() {
   return db.prepare(
     `SELECT id, acopio, grano, cosecha, archivo, origen, filas, kg, cargado_por AS cargadoPor,
+            EXISTS (SELECT 1 FROM vinculos v WHERE v.acopio = lotes.acopio AND v.grano = lotes.grano AND v.cosecha = lotes.cosecha) AS vinculado,
             cargado_en AS cargadoEn,
             (SELECT MAX(fecha) FROM ingresos WHERE lote_id = lotes.id) AS ultimaFecha
        FROM lotes ORDER BY cosecha DESC, acopio, grano`
@@ -64,12 +65,17 @@ export function reemplazarLotes(lotesNuevos, usuario) {
      VALUES (@lote_id, @fecha, @productor, @campo, @condicion, @chofer, @bruto, @tara, @neto,
              @hum, @cham, @kg_neto, @observaciones, @fila_origen)`
   )
+  const pendienteDeSharePoint = db.prepare('UPDATE vinculos SET ctag = NULL WHERE acopio = ? AND grano = ? AND cosecha = ?')
   const ahora = new Date().toISOString()
   const quien = usuario?.email ?? usuario?.nombre ?? null
 
   db.transaction(() => {
     for (const l of lotesNuevos) {
       borrar.run(l.acopio, l.grano, l.cosecha)
+      // Si ese lote viene de un archivo de SharePoint y se lo pisa con una
+      // carga manual, el proximo "Actualizar" lo vuelve a leer de SharePoint:
+      // el archivo vinculado es la fuente.
+      if (l.origen !== 'sharepoint') pendienteDeSharePoint.run(l.acopio, l.grano, l.cosecha)
       const kg = l.filas.reduce((a, f) => a + f.kg_neto, 0)
       const { lastInsertRowid } = insLote.run({
         acopio: l.acopio, grano: l.grano, cosecha: l.cosecha, archivo: l.archivo, origen: l.origen,
@@ -108,6 +114,9 @@ export function eliminarLote(id, usuario) {
   if (!lote) return null
   db.transaction(() => {
     db.prepare('DELETE FROM lotes WHERE id = ?').run(id)
+    // Eliminar los datos de un archivo vinculado es desvincularlo: si no, el
+    // proximo "Actualizar" los volveria a traer.
+    db.prepare('DELETE FROM vinculos WHERE acopio = ? AND grano = ? AND cosecha = ?').run(lote.acopio, lote.grano, lote.cosecha)
     registrar(usuario?.email ?? usuario?.nombre, 'borrado', {
       acopio: lote.acopio, grano: lote.grano, cosecha: lote.cosecha, archivo: lote.archivo, filas: lote.filas,
     })

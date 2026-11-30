@@ -3,11 +3,13 @@ import { Trash2 } from 'lucide-react'
 import { api } from '../api.js'
 import { NOMBRE_GRANO, fmtTn, fmtEnt, fmtFecha, fmtFechaHora, cosechaEtq } from '../formato.js'
 
-const ACCION = { carga: 'Cargó', borrado: 'Eliminó', alias: 'Unió productores', 'alias-borrado': 'Borró un alias', capacidades: 'Cambió capacidades' }
+const ACCION = { carga: 'Cargó', borrado: 'Eliminó', vinculo: 'Vinculó de SharePoint', desvinculo: 'Quitó de SharePoint', actualizacion: 'Actualizó desde SharePoint', alias: 'Unió productores', 'alias-borrado': 'Borró un alias', capacidades: 'Cambió capacidades' }
 
 function detalleHistorial(h) {
   if (h.accion === 'carga') return h.detalle.map((d) => `${d.acopio} ${NOMBRE_GRANO[d.grano] ?? d.grano} ${cosechaEtq(d.cosecha)} (${fmtEnt(d.filas)})`).join(', ')
   if (h.accion === 'borrado') return `${h.detalle.acopio} ${NOMBRE_GRANO[h.detalle.grano] ?? h.detalle.grano} ${cosechaEtq(h.detalle.cosecha)} (${fmtEnt(h.detalle.filas)} camiones, «${h.detalle.archivo}»)`
+  if (h.accion === 'vinculo' || h.accion === 'desvinculo') return h.detalle.ruta
+  if (h.accion === 'actualizacion') return `${h.detalle.revisados} archivos, ${h.detalle.actualizados} releídos${h.detalle.errores ? `, ${h.detalle.errores} con error` : ''}`
   if (h.accion === 'alias') return `${h.detalle.origen} → ${h.detalle.destino}`
   if (h.accion === 'alias-borrado') return h.detalle.origen
   if (h.accion === 'capacidades') return Object.entries(h.detalle).map(([a, t]) => `${a} ${fmtTn(t)} t`).join(', ')
@@ -90,13 +92,15 @@ export default function Datos({ puedeEditar, onCambio }) {
                     <td className="num">{fmtEnt(l.filas)}</td>
                     <td className="num">{fmtTn(l.kg / 1000)}</td>
                     <td>{fmtFecha(l.ultimaFecha)}</td>
-                    <td className="archivo">{l.archivo}</td>
+                    <td className="archivo">
+                      {l.origen === 'sharepoint' && <span className="tag ok">SharePoint</span>} {l.archivo}
+                    </td>
                     <td>{fmtFechaHora(l.cargadoEn)}{l.cargadoPor ? <span className="sub">{l.cargadoPor}</span> : null}</td>
                     {puedeEditar && (
                       <td className="acciones-fila">
                         {confirmando === l.id ? (
                           <span className="confirmar">
-                            <span>¿Eliminás {fmtEnt(l.filas)} camiones?</span>
+                            <span>¿Eliminás {fmtEnt(l.filas)} camiones?{l.vinculado ? ' También se desvincula de SharePoint.' : ''}</span>
                             <button type="button" className="boton peligro" disabled={estadoBorrado?.borrando === l.id} onClick={() => eliminar(l)}>
                               {estadoBorrado?.borrando === l.id ? 'Eliminando…' : 'Sí, eliminá'}
                             </button>

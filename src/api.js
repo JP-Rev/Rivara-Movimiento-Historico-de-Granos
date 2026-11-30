@@ -55,5 +55,10 @@ export const api = {
     return pedir('/cargas/previsualizar', { method: 'POST', body: fd })
   },
   confirmar: (token) => pedir('/cargas/confirmar', json('POST', { token })),
+  spEstado: () => pedir('/sharepoint/estado'),
+  spExplorar: (ruta) => pedir(`/sharepoint/explorar${qs({ ruta })}`),
+  spVincular: (items) => pedir('/sharepoint/vincular', json('POST', { items })),
+  spQuitar: (id) => pedir(`/sharepoint/vinculos/${id}`, { method: 'DELETE' }),
+  spActualizar: (forzar = false) => pedir('/sharepoint/actualizar', json('POST', { forzar })),
   urlExportar: (valores) => `/api/exportar${qs(valores)}`,
 }

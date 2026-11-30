@@ -437,6 +437,40 @@
 .boton.peligro:hover { background: #5f1f1b; }
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* SharePoint */
+.tag.ok { background: var(--ok-fondo); color: var(--ok); }
+.tag.error { background: var(--error-fondo); color: var(--error); border-radius: 8px; white-space: normal; }
+.girando { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.migas { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 10px; }
+.miga-grupo { display: inline-flex; align-items: center; gap: 2px; color: var(--text-apagado); }
+.miga {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-weight: 600; cursor: pointer;
+}
+.miga:hover { background: var(--verde-claro); }
+.explorador { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-tenue); border-radius: 10px; overflow: hidden; }
+.explorador li + li { border-top: 1px solid var(--border-tenue); }
+.explorador > .nota { padding: 12px; }
+.explorador-carpeta, .explorador-archivo {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px;
+  border: 0; background: var(--superficie); color: var(--text); text-align: left; font: inherit; cursor: pointer;
+}
+.explorador-carpeta:hover, .explorador-archivo:hover { background: var(--bg-alt); }
+.explorador-carpeta svg:first-child { color: var(--highlight); }
+.explorador-carpeta .flecha-derecha { margin-left: auto; color: var(--text-apagado); }
+.explorador-archivo svg { color: var(--primary); flex: none; }
+.explorador-archivo input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+.explorador-archivo.deshabilitado { cursor: default; color: var(--text-light); }
+.explorador-archivo.deshabilitado:hover { background: var(--superficie); }
+.explorador-nombre { min-width: 0; overflow-wrap: anywhere; }
+.resultado-vinculo { display: grid; gap: 6px; margin-top: 12px; }
+.revisar-detalle summary { cursor: pointer; list-style: none; }
+.revisar-detalle summary::-webkit-details-marker { display: none; }
+.tabla .archivo.ancho { min-width: 200px; }
+.archivo a { display: inline-flex; gap: 4px; align-items: center; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .girando { animation: none; } }
+
 /* Nombres y alias */
 .form-alias { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .form-alias .flecha { color: var(--text-apagado); }

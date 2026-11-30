@@ -22,6 +22,15 @@ services:
       APP_ID: ${APP_ID:-movimiento-de-granos}
       # Mails que pueden cargar planillas además de los administradores del portal.
       EDITORES: ${EDITORES:-}
+      # SharePoint (Microsoft Graph, app registrada en Entra ID con Sites.Selected).
+      # Sin estas tres, la pantalla SharePoint explica qué falta y lo demás anda igual.
+      MS_TENANT_ID: ${MS_TENANT_ID:-}
+      MS_CLIENT_ID: ${MS_CLIENT_ID:-}
+      MS_CLIENT_SECRET: ${MS_CLIENT_SECRET:-}
+      MS_SECRET_VENCE: ${MS_SECRET_VENCE:-}
+      SP_SITIO: ${SP_SITIO:-rivara.sharepoint.com:/sites/plantaalberti}
+      SP_RAIZ: ${SP_RAIZ:-Acopios/Planillas Movimiento de granos}
+      SP_BIBLIOTECA: ${SP_BIBLIOTECA:-}
     extra_hosts:
       # Sin esto, host.docker.internal no resuelve en Linux.
       - "host.docker.internal:host-gateway"

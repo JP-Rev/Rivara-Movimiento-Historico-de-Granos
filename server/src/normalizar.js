@@ -56,19 +56,30 @@ export function granoDe(acopio, granoArchivo) {
   return g
 }
 
-// "PSA - MAIZ 25-26.xlsx", "PACCESO - SOJA NOP 24-25.xlsx", "PSP-TRIGO 25-26 (1).xlsx"
-const RE_ARCHIVO = /^\s*(PSA|PSP|PACCESO)\s*-\s*(MA[IÍ]Z|SOJA|TRIGO|COLZA)(\s+NOP)?\s+(\d{2})\s*-\s*(\d{2})\b/i
+// Dos formas de nombre conviven en SharePoint:
+//   "PSA - MAIZ 25-26.xlsx", "PACCESO - SOJA NOP 24-25.xlsx"   (desde 24-25)
+//   "MAIZ 23-24 - PSP.xlsx", "TRIGO 22-23 - PSA.xlsx"           (las viejas)
+// Se aceptan sufijos de copia como "(1)".
+const PLANTA = '(PSA|PSP|PACCESO)'
+const GRANO = '(MA[IÍ]Z|SOJA|TRIGO|COLZA)(\\s+NOP)?'
+const COSECHA = '(\\d{2})\\s*-\\s*(\\d{2})'
+const RE_PLANTA_PRIMERO = new RegExp(`^\\s*${PLANTA}\\s*-\\s*${GRANO}\\s+${COSECHA}\\b`, 'i')
+const RE_GRANO_PRIMERO = new RegExp(`^\\s*${GRANO}\\s+${COSECHA}\\s*-\\s*${PLANTA}\\b`, 'i')
 
 export function datosDeArchivo(nombreArchivo) {
   const base = String(nombreArchivo).split(/[\\/]/).pop()
-  const m = base.match(RE_ARCHIVO)
-  if (!m) return null
-  const acopio = m[1].toUpperCase()
-  const grano = granoDe(acopio, `${m[2]}${m[3] ?? ''}`)
-  const desde = Number(m[4])
-  const hasta = Number(m[5])
-  if (hasta !== (desde + 1) % 100) return null
-  return { acopio, grano, cosecha: `${m[4]}${m[5]}` }
+  let planta, grano, nop, desde, hasta
+  let m = base.match(RE_PLANTA_PRIMERO)
+  if (m) {
+    [, planta, grano, nop, desde, hasta] = m
+  } else {
+    m = base.match(RE_GRANO_PRIMERO)
+    if (!m) return null;
+    [, grano, nop, desde, hasta, planta] = m
+  }
+  if (Number(hasta) !== (Number(desde) + 1) % 100) return null
+  const acopio = planta.toUpperCase()
+  return { acopio, grano: granoDe(acopio, `${grano}${nop ?? ''}`), cosecha: `${desde}${hasta}` }
 }
 
 // Movimientos internos que estan en la hoja de ingresos pero no son entregas:

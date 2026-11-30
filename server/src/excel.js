@@ -140,17 +140,28 @@ export async function leerPlanillaPlanta(buffer, nombreArchivo) {
   }
 
   const libro = await abrir(buffer)
-  const hoja = libro.worksheets.find((h) => clave(h.name) === 'INGRESOS')
+  // Las planillas desde 24-25 tienen la hoja "Ingresos" (y ademas Egresos,
+  // Stock...). Las viejas tienen una sola hoja con el nombre del archivo
+  // ("Maiz 23-24 - PSP"). Primero "Ingresos"; si no esta, la primera hoja
+  // con los encabezados de ingresos.
+  const obligatorias = ['fecha', 'productor', 'kg_neto']
+  let hoja = libro.worksheets.find((h) => clave(h.name) === 'INGRESOS')
+  let enc = hoja ? buscarEncabezado(hoja, obligatorias) : null
+  if (!hoja) {
+    for (const h of libro.worksheets) {
+      if (/^(EGRESOS|STOCK|TICKET|CTOS|TABLA|RESUMEN)/.test(clave(h.name))) continue
+      const e = buscarEncabezado(h, obligatorias)
+      if (e) { hoja = h; enc = e; break }
+    }
+  }
   if (!hoja) {
     throw new ErrorDeLectura(
-      `«${nombreArchivo}» no tiene una hoja «Ingresos». Hojas encontradas: ${libro.worksheets.map((h) => h.name).join(', ')}.`
+      `«${nombreArchivo}» no tiene una hoja «Ingresos» ni otra con FECHA, PRODUCTOR y KG NETO. Hojas: ${libro.worksheets.map((h) => h.name).join(', ')}.`
     )
   }
-
-  const enc = buscarEncabezado(hoja, ['fecha', 'productor', 'kg_neto'])
   if (!enc) {
     throw new ErrorDeLectura(
-      `En la hoja «Ingresos» de «${nombreArchivo}» no encuentro la fila de encabezados (FECHA, PRODUCTOR, KG NETO).`
+      `En la hoja «${hoja.name}» de «${nombreArchivo}» no encuentro la fila de encabezados (FECHA, PRODUCTOR, KG NETO).`
     )
   }
 

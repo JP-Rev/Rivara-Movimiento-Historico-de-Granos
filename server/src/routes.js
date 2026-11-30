@@ -11,6 +11,8 @@ import { consolidado, evolucion, porProductor, opciones, resumen, CORTES } from 
 import { leerPlanillaPlanta, leerConsolidado, ErrorDeLectura } from './excel.js'
 import { datosDeArchivo, etiquetaCosecha } from './normalizar.js'
 import { libroExcel } from './exportar.js'
+import * as vinculos from './vinculos.js'
+import { ErrorSharePoint } from './sharepoint.js'
 
 export const api = express.Router()
 
@@ -161,6 +163,10 @@ function describirLote(l) {
     avisos.push(`Trae ${antes.filas - l.filas.length} camiones menos que lo cargado. ¿Es la planilla más nueva?`)
   }
   if (l.filas.length === 0) avisos.push('No tiene camiones para volcar.')
+  const vinculo = vinculos.vinculoPorLote(l.acopio, l.grano, l.cosecha)
+  if (vinculo) {
+    avisos.push(`Está vinculado a SharePoint («${vinculo.ruta}»): el próximo «Actualizar» lo vuelve a leer de ahí.`)
+  }
   return {
     clave: `${l.acopio}|${l.grano}|${l.cosecha}`,
     acopio: l.acopio,
@@ -249,4 +255,53 @@ api.post('/cargas/confirmar', requireEditor, express.json(), (req, res) => {
   pendientes.delete(req.body.token)
   reemplazarLotes(p.lotes, req.usuario)
   res.json({ ok: true, lotes: p.lotes.length, filas: p.lotes.reduce((a, l) => a + l.filas.length, 0) })
+})
+
+// ---- SharePoint -------------------------------------------------------------------
+//
+// Explorar la biblioteca, vincular y quitar archivos, y actualizar. Todo para
+// editores: es lo que cambia los datos del consolidado.
+
+function errorSharePoint(res, e) {
+  if (e instanceof ErrorSharePoint) {
+    return res.status(e.codigo === 'no-existe' ? 404 : 502).json({ error: e.message, codigo: e.codigo ?? 'sharepoint' })
+  }
+  console.error('SharePoint:', e)
+  return res.status(500).json({ error: `Error inesperado: ${e.message}` })
+}
+
+api.get('/sharepoint/estado', requireEditor, (_req, res) => {
+  res.json({ ...vinculos.estado(), vinculos: vinculos.listarVinculos() })
+})
+
+api.get('/sharepoint/explorar', requireEditor, async (req, res) => {
+  try {
+    res.json(await vinculos.explorar(String(req.query.ruta ?? '')))
+  } catch (e) {
+    errorSharePoint(res, e)
+  }
+})
+
+api.post('/sharepoint/vincular', requireEditor, express.json(), async (req, res) => {
+  const items = Array.isArray(req.body?.items) ? req.body.items.map(String).slice(0, 50) : []
+  if (items.length === 0) return res.status(400).json({ error: 'Elegí al menos un archivo' })
+  try {
+    res.json(await vinculos.vincular(items, req.usuario))
+  } catch (e) {
+    errorSharePoint(res, e)
+  }
+})
+
+api.delete('/sharepoint/vinculos/:id', requireEditor, (req, res) => {
+  const v = vinculos.quitar(Number(req.params.id), req.usuario)
+  if (!v) return res.status(404).json({ error: 'Ese archivo ya no está vinculado' })
+  res.json({ ok: true })
+})
+
+api.post('/sharepoint/actualizar', requireEditor, express.json(), async (req, res) => {
+  try {
+    res.json(await vinculos.actualizar({ usuario: req.usuario, forzar: req.body?.forzar === true }))
+  } catch (e) {
+    errorSharePoint(res, e)
+  }
 })
