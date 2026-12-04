@@ -259,8 +259,9 @@ api.post('/cargas/confirmar', requireEditor, express.json(), (req, res) => {
 
 // ---- SharePoint -------------------------------------------------------------------
 //
-// Explorar la biblioteca, vincular y quitar archivos, y actualizar. Todo para
-// editores: es lo que cambia los datos del consolidado.
+// Explorar la biblioteca, agregar archivos y actualizar: para todos los que
+// tienen la app habilitada en el portal. Quitar un archivo borra datos del
+// consolidado, asi que queda para editores (admins del portal y EDITORES).
 
 function errorSharePoint(res, e) {
   if (e instanceof ErrorSharePoint) {
@@ -270,11 +271,11 @@ function errorSharePoint(res, e) {
   return res.status(500).json({ error: `Error inesperado: ${e.message}` })
 }
 
-api.get('/sharepoint/estado', requireEditor, (_req, res) => {
-  res.json({ ...vinculos.estado(), vinculos: vinculos.listarVinculos() })
+api.get('/sharepoint/estado', (req, res) => {
+  res.json({ ...vinculos.estado(), vinculos: vinculos.listarVinculos(), puedeQuitar: Boolean(req.usuario.puedeCargar) })
 })
 
-api.get('/sharepoint/explorar', requireEditor, async (req, res) => {
+api.get('/sharepoint/explorar', async (req, res) => {
   try {
     res.json(await vinculos.explorar(String(req.query.ruta ?? '')))
   } catch (e) {
@@ -282,7 +283,7 @@ api.get('/sharepoint/explorar', requireEditor, async (req, res) => {
   }
 })
 
-api.post('/sharepoint/vincular', requireEditor, express.json(), async (req, res) => {
+api.post('/sharepoint/vincular', express.json(), async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items.map(String).slice(0, 50) : []
   if (items.length === 0) return res.status(400).json({ error: 'Elegí al menos un archivo' })
   try {
@@ -298,7 +299,7 @@ api.delete('/sharepoint/vinculos/:id', requireEditor, (req, res) => {
   res.json({ ok: true })
 })
 
-api.post('/sharepoint/actualizar', requireEditor, express.json(), async (req, res) => {
+api.post('/sharepoint/actualizar', express.json(), async (req, res) => {
   try {
     res.json(await vinculos.actualizar({ usuario: req.usuario, forzar: req.body?.forzar === true }))
   } catch (e) {

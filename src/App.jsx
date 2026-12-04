@@ -20,7 +20,7 @@ const PANTALLAS = [
   { id: 'evolucion', titulo: 'Evolución', icono: LineChart, desc: 'Cada grano por ejercicio: productores contra La Tranquera Verde.' },
   { id: 'graficos', titulo: 'Gráficos', icono: BarChart3, desc: 'Por planta y por quién entrega, en los tres cortes.' },
   { id: 'productor', titulo: 'Por productor', icono: Users, desc: 'Lo entregado por cada productor, con filtros.' },
-  { id: 'sharepoint', titulo: 'SharePoint', icono: Cloud, desc: 'Elegí qué planillas de SharePoint forman el consolidado y actualizalas.', soloEditores: true },
+  { id: 'sharepoint', titulo: 'SharePoint', icono: Cloud, desc: 'Elegí qué planillas de SharePoint forman el consolidado y actualizalas.' },
   { id: 'cargar', titulo: 'Cargar planillas', icono: Upload, desc: 'Subí las planillas de planta para actualizar el consolidado.', soloEditores: true },
   { id: 'nombres', titulo: 'Nombres de productores', icono: Tags, desc: 'Uní los nombres de un mismo productor escritos distinto.' },
   { id: 'datos', titulo: 'Datos cargados', icono: Database, desc: 'Qué planillas hay, capacidades e historial.' },
@@ -102,17 +102,13 @@ export default function App() {
     contenido = (
       <div className="vacio">
         <p className="vacio-titulo">Todavía no hay camiones cargados</p>
-        {usuario.puedeCargar ? (
-          <>
-            <p>Vinculá las planillas de cada planta desde SharePoint, o subilas a mano desde Cargar planillas.</p>
-            <div className="acciones">
-              <button type="button" className="boton" onClick={() => ir('sharepoint')}><Cloud size={16} aria-hidden="true" /> Elegí en SharePoint</button>
-              <button type="button" className="boton secundario" onClick={() => ir('cargar')}><Upload size={16} aria-hidden="true" /> Cargá planillas</button>
-            </div>
-          </>
-        ) : (
-          <p>Pedile a alguien de Acopio o a un administrador del portal que suba las planillas de las plantas.</p>
-        )}
+        <p>Vinculá las planillas de cada planta desde SharePoint{usuario.puedeCargar ? ', o subilas a mano desde Cargar planillas' : ''}.</p>
+        <div className="acciones">
+          <button type="button" className="boton" onClick={() => ir('sharepoint')}><Cloud size={16} aria-hidden="true" /> Elegí en SharePoint</button>
+          {usuario.puedeCargar && (
+            <button type="button" className="boton secundario" onClick={() => ir('cargar')}><Upload size={16} aria-hidden="true" /> Cargá planillas</button>
+          )}
+        </div>
       </div>
     )
   } else {

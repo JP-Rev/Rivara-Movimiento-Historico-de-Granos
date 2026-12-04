@@ -15,7 +15,7 @@ Puerto **1012** · molde B en un contenedor (Express + SQLite) · sesión del po
 | Evolución | `EVOLUCION` | Maíz, soja y trigo por ejercicio. |
 | Gráficos | `GRAFICOS` | Por planta y por quién entrega, en los tres cortes. |
 | Por productor | `TD INGRESOS` | Productor × grano con filtros por ejercicio, cosecha, año, planta, grano y condición. |
-| SharePoint | (copiar y pegar a `BBDD INGRESOS`) | Explora las carpetas del sitio de Planta Alberti, vincula o quita planillas y las relee con «Actualizá». |
+| SharePoint | (copiar y pegar a `BBDD INGRESOS`) | Explora las carpetas del sitio de Planta Alberti, vincula o quita planillas y las relee con «Actualizá». Disponible para todos los usuarios de la app. |
 | Cargar planillas | (alternativa manual) | Sube las planillas de planta, muestra qué cambia y recién al confirmar lo guarda. |
 | Nombres de productores | — | Une nombres de un mismo productor escritos distinto. |
 | Datos cargados | — | Qué planillas hay (con opción de eliminar una), capacidades de las plantas e historial. |
@@ -80,9 +80,17 @@ No tiene usuarios propios: usa la sesión del portal (`Rivara-Intranet`).
    efecto en a lo sumo un minuto.
 3. Si el portal no responde, **no deja entrar** (falla cerrada).
 
-**Quién carga:** ver es para todos los que tienen la app asignada. Cargar
-planillas, unir nombres y cambiar capacidades es para los **administradores del
-portal** y los mails de `EDITORES` en el `.env`.
+**Quién hace qué:**
+
+| Acción | Quién |
+|---|---|
+| Ver consolidado, evolución, gráficos, tablas | Todos los que tienen la app asignada en el portal |
+| SharePoint: explorar, **agregar** planillas y **Actualizá** | Todos los que tienen la app asignada |
+| SharePoint: **quitar** una planilla | Administradores del portal y mails de `EDITORES` |
+| Cargar planillas a mano, eliminar en Datos cargados, unir nombres, capacidades | Administradores del portal y mails de `EDITORES` |
+
+Quitar y eliminar borran datos del consolidado, por eso quedan restringidos.
+Todo queda en el historial con el mail de quien lo hizo.
 
 ## SharePoint
 

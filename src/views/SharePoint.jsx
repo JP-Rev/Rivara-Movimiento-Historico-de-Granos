@@ -52,7 +52,7 @@ function Estado({ estado, actualizando, resultado, onActualizar }) {
   )
 }
 
-function Vinculados({ vinculos, onQuitar }) {
+function Vinculados({ vinculos, onQuitar, puedeQuitar }) {
   const [confirmando, setConfirmando] = useState(null)
   const [quitando, setQuitando] = useState(null)
   if (vinculos.length === 0) {
@@ -79,7 +79,7 @@ function Vinculados({ vinculos, onQuitar }) {
               <th scope="col" className="num">Camiones</th>
               <th scope="col">Leído</th>
               <th scope="col">Estado</th>
-              <th scope="col"><span className="solo-lectores">Acciones</span></th>
+              {puedeQuitar && <th scope="col"><span className="solo-lectores">Acciones</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -115,7 +115,7 @@ function Vinculados({ vinculos, onQuitar }) {
                       <span className="tag ok"><CheckCircle2 size={14} aria-hidden="true" /> Al día</span>
                     )}
                   </td>
-                  <td className="acciones-fila">
+                  {puedeQuitar && <td className="acciones-fila">
                     {confirmando === v.id ? (
                       <span className="confirmar">
                         <span>¿Lo quitás? Salen sus {fmtEnt(v.filas ?? 0)} camiones.</span>
@@ -129,14 +129,18 @@ function Vinculados({ vinculos, onQuitar }) {
                         <Trash2 size={16} />
                       </button>
                     )}
-                  </td>
+                  </td>}
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
-      <p className="nota">Quitar un archivo lo saca del consolidado; en SharePoint no se toca nada.</p>
+      <p className="nota">
+        {puedeQuitar
+          ? 'Quitar un archivo lo saca del consolidado; en SharePoint no se toca nada.'
+          : 'Para quitar un archivo del consolidado, pedíselo a un administrador o a Acopio.'}
+      </p>
     </section>
   )
 }
@@ -314,7 +318,7 @@ export default function SharePoint({ onCambio }) {
   return (
     <div className="pantalla">
       <Estado estado={estado} actualizando={actualizando} resultado={resultado} onActualizar={actualizar} />
-      <Vinculados vinculos={estado.vinculos} onQuitar={quitar} />
+      <Vinculados vinculos={estado.vinculos} onQuitar={quitar} puedeQuitar={estado.puedeQuitar} />
       <Explorador onVinculados={() => { cargar(); onCambio?.() }} />
     </div>
   )
