@@ -195,7 +195,7 @@ function Explorador({ onVinculados }) {
       </header>
 
       <nav className="migas" aria-label="Carpeta actual">
-        <button type="button" className="miga" onClick={() => ir('')}><Home size={15} aria-hidden="true" /> Planillas</button>
+        <button type="button" className="miga" onClick={() => ir('')}><Home size={15} aria-hidden="true" /> Documentos</button>
         {datos?.migas.map((m) => (
           <span key={m.ruta} className="miga-grupo">
             <ChevronRight size={14} aria-hidden="true" />

@@ -29,7 +29,9 @@ services:
       MS_CLIENT_SECRET: ${MS_CLIENT_SECRET:-}
       MS_SECRET_VENCE: ${MS_SECRET_VENCE:-}
       SP_SITIO: ${SP_SITIO:-rivara.sharepoint.com:/sites/plantaalberti}
-      SP_RAIZ: ${SP_RAIZ:-Acopios/Planillas Movimiento de granos}
+      # Vacío = raíz de la biblioteca (Acopio › Documentos). Ojo: «-» y no «:-», así
+      # un SP_RAIZ vacío en el .env se respeta como vacío.
+      SP_RAIZ: ${SP_RAIZ-}
       SP_BIBLIOTECA: ${SP_BIBLIOTECA:-}
     extra_hosts:
       # Sin esto, host.docker.internal no resuelve en Linux.

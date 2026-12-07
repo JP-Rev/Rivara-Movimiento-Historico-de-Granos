@@ -19,8 +19,10 @@ export const config = {
   // Nombre de la biblioteca; vacio = la biblioteca por defecto del sitio
   // ("Documentos compartidos").
   biblioteca: env('SP_BIBLIOTECA'),
-  // Carpeta desde la que se explora, relativa a la biblioteca.
-  raiz: env('SP_RAIZ', 'Acopios/Planillas Movimiento de granos').replace(/^\/+|\/+$/g, ''),
+  // Carpeta desde la que se explora, relativa a la biblioteca. Vacio = la
+  // raiz de la biblioteca (Acopio › Documentos), desde donde se llega a
+  // Acopios, Planta Alberti, Planta Pla, etc.
+  raiz: env('SP_RAIZ').replace(/^\/+|\/+$/g, ''),
   // Fecha de vencimiento del secreto (YYYY-MM-DD), para avisar en pantalla.
   secretoVence: env('MS_SECRET_VENCE'),
   // Solo para pruebas contra un Graph simulado.

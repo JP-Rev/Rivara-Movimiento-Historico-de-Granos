@@ -94,10 +94,12 @@ Todo queda en el historial con el mail de quien lo hizo.
 
 ## SharePoint
 
-Las planillas viven en el sitio de Planta Alberti, en
-`Documentos compartidos/Acopios/Planillas Movimiento de granos/{PSA,PSP,PACCESO}/Cosecha XX-YY/`.
+El explorador arranca en la raíz de la biblioteca **Acopio › Documentos** del
+sitio de Planta Alberti, y desde ahí se navega a cualquier carpeta (las
+planillas de movimiento de granos están en
+`Acopios/Planillas Movimiento de granos/{PSA,PSP,PACCESO}/Cosecha XX-YY/`).
 La pantalla **SharePoint** muestra esas carpetas: se marcan los archivos que
-forman el consolidado y se tocan **Agregá**. Después, cuando alguien cambia una
+forman el consolidado y se toca **Agregá**. Después, cuando alguien cambia una
 planilla, **Actualizá** relee solo las que cambiaron (por el `cTag` de
 SharePoint). No hay sincronización automática: se actualiza con el botón.
 
@@ -374,7 +376,7 @@ test/            tests de reglas y de cálculos contra el Excel
 | `MS_CLIENT_SECRET` | para SharePoint | **Valor** del secreto de cliente |
 | `MS_SECRET_VENCE` | no | `AAAA-MM-DD`; la app avisa 30 días antes |
 | `SP_SITIO` | no | Default `rivara.sharepoint.com:/sites/plantaalberti` |
-| `SP_RAIZ` | no | Carpeta desde la que se explora. Default `Acopios/Planillas Movimiento de granos` |
+| `SP_RAIZ` | no | Carpeta desde la que se explora, relativa a la biblioteca. Default: la raíz (Acopio › Documentos) |
 | `SP_BIBLIOTECA` | no | Biblioteca del sitio; vacío = la de por defecto |
 
 ### Notas
